@@ -1,8 +1,17 @@
 import { pool } from '../config/db.js';
 
 export const AuthorModel = {
-  async getAll() {
-    const result = await pool.query('SELECT * FROM authors ORDER BY name ASC');
+  async getAll(searchName) {
+    let query = 'SELECT * FROM authors';
+    let values = [];
+
+    if (searchName) {
+      query += ' WHERE name ILIKE $1';
+      values.push(`%${searchName}%`);
+    }
+
+    query += ' ORDER BY name ASC';
+    const result = await pool.query(query, values);
     return result.rows;
   },
   async create(name, nationality) {
